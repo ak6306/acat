@@ -59,13 +59,12 @@ namespace ACAT.Core.AnimationManagement
         public void ManualTick()
         {
             if (!Enabled) return;
-            // ElapsedEventArgs has no public constructor on .NET 4.8.1;
-            // create via reflection using the internal DateTime constructor.
+            long fileTime = DateTime.UtcNow.ToFileTimeUtc();
             var args = (ElapsedEventArgs)Activator.CreateInstance(
                 typeof(ElapsedEventArgs),
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
                 null,
-                new object[] { DateTime.UtcNow },
+                new object[] { unchecked((int)fileTime), (int)(fileTime >> 32) },
                 null);
             Elapsed?.Invoke(this, args);
             if (!AutoReset) Enabled = false;

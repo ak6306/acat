@@ -17,17 +17,33 @@ The master branch on Github will always contain the most recent release of ACAT.
 
 The dev branch contains commits from the ACAT development team towards upcoming releases of ACAT. Do not clone the dev branch as it has changes that are still in flux and the solution may not be stable.
 
-## Cloning the repo
-This repo uses Large File Storage (LFS) and includes submodules. You may run into problems if you use GitHub Desktop to clone it. As a workaround, use Git from the command line.
+## Windows development setup
 
-Clone the repo:  
-**$ git clone https://github.com/intel/acat.git**
+Install Git with Git LFS, the .NET Framework 4.8.1 runtime and an x64 .NET SDK.
+The PowerShell commands below were tested with the .NET 10 SDK. ACAT targets
+.NET Framework 4.8.1 (`net481`).
 
-If you are cloning for the first time:  
-**$ git submodule update --init --recursive**
+For a new checkout, use your fork's URL in place of the upstream URL if applicable.
 
-Pull in all the latest changes for the submodules:  
-**$ git pull origin master --recurse-submodules**
+```powershell
+git lfs install
+git clone https://github.com/intel/acat.git
+cd acat
+```
+
+For an existing checkout, start here in the repository root. Git LFS supplies
+`ConvAssist.zip` and the camera and EEG packages in `src\NuGetPackages`.
+The build restores the remaining dependencies from NuGet.org.
+
+```powershell
+git lfs pull
+git lfs fsck
+dotnet build .\src\ACAT.sln -c Debug -p:Platform=x64
+dotnet test .\src\Libraries\ACATCore.Tests.Configuration\ACATCore.Tests.Configuration.csproj -c Debug -p:Platform=x64 --no-build
+```
+
+The first build extracts ConvAssist. Run `src\build\bin\Debug\ACATTalk.exe`
+to try the communication interface. Allow network access for initial model downloads.
 
 ## Configuration
 
