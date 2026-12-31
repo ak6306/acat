@@ -290,6 +290,7 @@
       <DependentUpon>WebBrowserForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Utility\ControlExtensions.cs" />
+    <Compile Include="Utility\DevanagariComposer.cs" />
     <Compile Include="Utility\ExtensionInstantiator.cs" />
     <Compile Include="Utility\HotkeyManager.cs" />
     <Compile Include="Utility\ConfigurationWatcher.cs" />
