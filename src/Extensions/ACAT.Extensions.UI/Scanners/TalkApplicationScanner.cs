@@ -5,18 +5,23 @@ using ACAT.Core.PanelManagement.CommandDispatcher;
 using ACAT.Core.PanelManagement.Common;
 using ACAT.Core.PanelManagement.Interfaces;
 using ACAT.Core.TTSManagement;
+using ACAT.Core.UserControlManagement.Interfaces;
 using ACAT.Core.Utility;
+using ACAT.Core.WidgetManagement;
 using ACAT.Core.WordPredictorManagement;
 using ACAT.Core.WordPredictorManagement.Interfaces;
 using ACAT.Extension;
 using ACAT.Extension.CommandHandlers;
 using ACAT.Extension.UI;
 using ACAT.Extension.UI.ScannerForms;
+using ACAT.Extensions.UI.UserControls;
 using ACATResources;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.Security.Permissions;
 using System.Windows.Forms;
 
@@ -35,6 +40,8 @@ namespace ACAT.Extensions.UI.Scanners
         private TalkWindowTextBoxPhraseModeUserControl _textBoxPhraseModeUserControl;
         private TextBox _textBoxTalkWindow;
         private TalkWindowTextBoxUserControl _textBoxUserControl;
+        private string _hindiSequence = String.Empty;
+        private Timer _hindiFeedbackTimer;
 
         /// <summary>
         /// Optional callback invoked with the elapsed key-press handling time in milliseconds
@@ -46,6 +53,8 @@ namespace ACAT.Extensions.UI.Scanners
         {
             _logger = LoggingConfiguration.CreateLogger<TalkApplicationScanner>();
             _dispatcher = new TalkAppDispatcher(this);
+            _hindiFeedbackTimer = new Timer { Interval = 3000 };
+            _hindiFeedbackTimer.Tick += hindiFeedbackTimer_Tick;
         }
 
         public override DefaultCommandDispatcher _dispatcher { get; }
@@ -60,6 +69,13 @@ namespace ACAT.Extensions.UI.Scanners
         private static bool PredictionAvailable => Context.AppWordPredictionManager.ActiveWordPredictor is not NullWordPredictor;
 
         private static bool SpeechAvailable => Context.AppTTSManager.ActiveEngine is not NullTTSEngine;
+
+        private static bool IsHindiCulture => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "hi";
+
+        private static (string Key, string Name) SelectKeyboard(string hindiName, string key, string name)
+        {
+            return IsHindiCulture ? (null, hindiName) : (key, name);
+        }
 
         public override bool CheckCommandEnabled(CommandEnabledArg arg)
         {
@@ -105,6 +121,142 @@ namespace ACAT.Extensions.UI.Scanners
             return true;
         }
 
+        public override void OnWidgetActuated(WidgetActuatedEventArgs e, ref bool handled)
+        {
+            base.OnWidgetActuated(e, ref handled);
+
+            if (handled || panelKeyboard.Controls.Count == 0)
+            {
+                return;
+            }
+
+            Control current = panelKeyboard.Controls[0];
+            if (current is not (HindiMainKeyboard or HindiMoreKeyboard or HindiVowelsKeyboard))
+            {
+                return;
+            }
+
+            var widgets = new List<Widget>();
+            ((IUserControl)current).UserControlCommon.RootWidget.Finder.FindAllChildren(widgets);
+            if (!widgets.Contains(e.SourceWidget))
+            {
+                return;
+            }
+
+            handleHindiKeyboardActuation(e.SourceWidget, ref handled);
+        }
+
+        private void handleHindiKeyboardActuation(Widget widget, ref bool handled)
+        {
+            if (widget.IsCommand && widget.Command == "CmdBackSpace")
+            {
+                handleHindiBackspace(ref handled);
+                return;
+            }
+
+            string value = widget.Value;
+            if (!String.IsNullOrEmpty(value) && value.Length == 1 && DevanagariComposer.IsComposableChar(value[0]))
+            {
+                handleHindiCharacterActuation(value[0], ref handled);
+            }
+        }
+
+        private void handleHindiBackspace(ref bool handled)
+        {
+            if (_textBoxTalkWindow == null || _hindiSequence.Length == 0)
+            {
+                return;
+            }
+
+            if (!isHindiSequenceAtCaret())
+            {
+                _hindiSequence = String.Empty;
+                return;
+            }
+
+            if (DevanagariComposer.TryRemoveLastComponent(_hindiSequence, out string remaining) &&
+                commitHindiText(remaining, _hindiSequence.Length))
+            {
+                _hindiSequence = remaining;
+                clearHindiInputFeedback();
+            }
+
+            handled = true;
+        }
+
+        private void handleHindiCharacterActuation(char value, ref bool handled)
+        {
+            if (_textBoxTalkWindow == null)
+            {
+                return;
+            }
+
+            if (_hindiSequence.Length > 0 && !isHindiSequenceAtCaret())
+            {
+                _hindiSequence = String.Empty;
+            }
+
+            if (!DevanagariComposer.TryAppend(_hindiSequence, value, out string candidate))
+            {
+                showHindiInputFeedback();
+                handled = true;
+                return;
+            }
+
+            int removeBefore = isHindiSequenceAtCaret() ? _hindiSequence.Length : 0;
+            if (commitHindiText(candidate, removeBefore))
+            {
+                _hindiSequence = candidate;
+                clearHindiInputFeedback();
+            }
+            else
+            {
+                showHindiInputFeedback();
+            }
+
+            handled = true;
+        }
+
+        private bool commitHindiText(string text, int removeBefore)
+        {
+            return ScannerCommon.TextController.TryCommitText(_textBoxTalkWindow, new TextBoxSelection(_textBoxTalkWindow), text, removeBefore);
+        }
+
+        private bool isHindiSequenceAtCaret()
+        {
+            if (_hindiSequence.Length == 0)
+            {
+                return false;
+            }
+
+            string text = _textBoxTalkWindow.Text;
+            return _textBoxTalkWindow.SelectionLength == 0 &&
+                _textBoxTalkWindow.SelectionStart == text.Length &&
+                text.EndsWith(_hindiSequence, StringComparison.Ordinal);
+        }
+
+        private void showHindiInputFeedback()
+        {
+            toolStripStatusLabel1.Text = StringResources.InvalidDevanagariSequence;
+            _hindiFeedbackTimer.Stop();
+            _hindiFeedbackTimer.Start();
+        }
+
+        private void clearHindiInputFeedback()
+        {
+            _hindiFeedbackTimer.Stop();
+
+            if (toolStripStatusLabel1.Text == StringResources.InvalidDevanagariSequence)
+            {
+                ScannerCommon.StatusBarController.UpdateStatusBar();
+            }
+        }
+
+        private void hindiFeedbackTimer_Tick(object sender, EventArgs e)
+        {
+            clearHindiInputFeedback();
+        }
+
         public override bool HandleInitialize(StartupArg startupArg)
         {
             ScannerCommon.UserControlManager.GridScanIterations = Common.AppPreferences.GridScanIterations;
@@ -118,7 +270,8 @@ namespace ACAT.Extensions.UI.Scanners
                 panelWordPrediction.Visible = false;
                 panelSentencePrediction.Visible = false;
             }
-            ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelKeyboard, "keyboard", "KeyboardQwertyUserControl");
+            (string keyboardKey, string keyboardName) = SelectKeyboard("HindiMainKeyboard", "keyboard", "KeyboardQwertyUserControl");
+            ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelKeyboard, keyboardKey, keyboardName);
             _textBoxUserControl = new TalkWindowTextBoxUserControl(this, panelTextBox);
             _textBoxPhraseModeUserControl = new TalkWindowTextBoxPhraseModeUserControl(this, panelTextBox);
 
@@ -141,6 +294,8 @@ namespace ACAT.Extensions.UI.Scanners
             {
                 return;
             }
+
+            _hindiFeedbackTimer.Stop();
             Context.AppWordPredictionManager.ActiveWordPredictor.EvtModeChanged -= ActiveWordPredictor_EvtModeChanged;
             WordPredictionManager.Instance.ActiveWordPredictor.PredictionWordCount = 0;
         }
@@ -496,7 +651,8 @@ namespace ACAT.Extensions.UI.Scanners
                         break;
 
                     case "CmdNumberScanner":
-                        form.ScannerCommon.UserControlManager.PushUserControlByKeyOrName(form.panelKeyboard, "numeric", "KeyboardNumberUserControl");
+                        (string numericKey, string numericName) = SelectKeyboard("HindiNumberKeyboard", "numeric", "KeyboardNumberUserControl");
+                        form.ScannerCommon.UserControlManager.PushUserControlByKeyOrName(form.panelKeyboard, numericKey, numericName);
                         form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
                         break;
 
@@ -519,7 +675,23 @@ namespace ACAT.Extensions.UI.Scanners
                         break;
 
                     case "CmdMainKeyboard":
-                        form.ScannerCommon.UserControlManager.AddUserControlByKeyOrName(form.panelKeyboard, "keyboard", "KeyboardQwertyUserControl");
+                        (string mainKey, string mainName) = SelectKeyboard("HindiMainKeyboard", "keyboard", "KeyboardQwertyUserControl");
+                        form.ScannerCommon.UserControlManager.AddUserControlByKeyOrName(form.panelKeyboard, mainKey, mainName);
+                        form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
+                        break;
+
+                    case "CmdHindiMain":
+                        form.ScannerCommon.UserControlManager.AddUserControlByKeyOrName(form.panelKeyboard, null, "HindiMainKeyboard");
+                        form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
+                        break;
+
+                    case "CmdHindiMore":
+                        form.ScannerCommon.UserControlManager.AddUserControlByKeyOrName(form.panelKeyboard, null, "HindiMoreKeyboard");
+                        form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
+                        break;
+
+                    case "CmdHindiVowels":
+                        form.ScannerCommon.UserControlManager.AddUserControlByKeyOrName(form.panelKeyboard, null, "HindiVowelsKeyboard");
                         form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
                         break;
 
@@ -586,6 +758,22 @@ namespace ACAT.Extensions.UI.Scanners
                             form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
                         }
                         break;
+
+                    case "CmdHindiDigits":
+                        if (source is UserControl sourceControl)
+                        {
+                            if (sourceControl is HindiDevanagariNumberKeyboard)
+                            {
+                                form.ScannerCommon.UserControlManager.PopUserControl(sourceControl.Parent);
+                            }
+                            else
+                            {
+                                form.ScannerCommon.UserControlManager.PushUserControlByKeyOrName(form.panelKeyboard, null, "HindiDevanagariNumberKeyboard");
+                            }
+
+                            form.ScannerCommon.UserControlManager.StartTopLevelAnimation();
+                        }
+                        break;
                 }
 
                 return true;
@@ -609,6 +797,10 @@ namespace ACAT.Extensions.UI.Scanners
                 Commands.Add(new TalkApplicationCommandHandler("CmdEntryModeSelect"));
                 Commands.Add(new TalkApplicationCommandHandler("CmdSaveToCanned"));
                 Commands.Add(new TalkApplicationCommandHandler("CmdYesNoResponse"));
+                Commands.Add(new TalkApplicationCommandHandler("CmdHindiMain"));
+                Commands.Add(new TalkApplicationCommandHandler("CmdHindiMore"));
+                Commands.Add(new TalkApplicationCommandHandler("CmdHindiVowels"));
+                Commands.Add(new TalkApplicationCommandHandler("CmdHindiDigits"));
             }
         }
     }

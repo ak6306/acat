@@ -2094,4 +2094,7 @@ ACAT uses two metrics - “railing” and “impedance” - to check signal qual
   <data name="OnboardingSaveFailed" xml:space="preserve">
     <value>ACAT could not save your settings.</value>
   </data>
+  <data name="InvalidDevanagariSequence" xml:space="preserve">
+    <value>This character cannot join the current sequence.</value>
+  </data>
 </root>

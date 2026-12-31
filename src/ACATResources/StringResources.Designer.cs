@@ -5620,5 +5620,12 @@ namespace ACATResources {
                 return ResourceManager.GetString("OnboardingSaveFailed", resourceCulture);
             }
         }
+        public static string InvalidDevanagariSequence
+        {
+            get
+            {
+                return ResourceManager.GetString("InvalidDevanagariSequence", resourceCulture);
+            }
+        }
     }
 }

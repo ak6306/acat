@@ -207,4 +207,7 @@
   <data name="UserControlHardwareSwitchTestLabel1Text" xml:space="preserve">
     <value>शॉर्टकट की सेटिंग गलत है। जाँचने के लिए पिछले चरण पर जाएँ।</value>
   </data>
+  <data name="InvalidDevanagariSequence" xml:space="preserve">
+    <value>यह अक्षर मौजूदा अक्षर-क्रम से नहीं जुड़ सकता।</value>
+  </data>
 </root>
