@@ -431,8 +431,8 @@ namespace ACAT.Core.PanelManagement.Common
             {
                 Context.AppAgentMgr.TextChangedNotifications.Hold();
 
-                if (!ResourceUtils.LanguageSettings().IsInsertSpaceAfterChar(punctuation) &&
-                    !ResourceUtils.LanguageSettings().IsDeletePrecedingSpacesChar(punctuation))
+                LanguageSettings settings = ResourceUtils.LanguageSettings();
+                if (!settings.IsInsertSpaceAfterChar(punctuation) && !settings.IsDeletePrecedingSpacesChar(punctuation))
                 {
                     return false;
                 }
@@ -454,7 +454,7 @@ namespace ACAT.Core.PanelManagement.Common
                     return true;
                 }
 
-                if (ResourceUtils.LanguageSettings().IsDeletePrecedingSpacesChar(punctuation))
+                if (settings.IsDeletePrecedingSpacesChar(punctuation))
                 {
                     // delete any spaces before the punctuation
                     context.TextAgent().GetPrecedingWhiteSpaces(out int offset, out int count);
@@ -471,7 +471,13 @@ namespace ACAT.Core.PanelManagement.Common
                                                     modifiers.Cast<Keys>().ToList() :
                                                     KeyStateTracker.GetExtendedKeys(), punctuation);
 
-                if (ResourceUtils.LanguageSettings().IsInsertSpaceAfterChar(punctuation))
+                char nextCharacter = '\0';
+                if (settings.SkipSpaceBeforeWhitespace)
+                {
+                    context.TextAgent().GetCharAtCaret(out nextCharacter);
+                }
+
+                if (settings.ShouldInsertSpaceAfter(punctuation, nextCharacter))
                 {
                     Context.AppAgentMgr.Keyboard.Send(KeyStateTracker.GetExtendedKeys(), ' ');
                 }

@@ -36,6 +36,7 @@
   
   <!-- Copy Default User Install Files -->
   <ItemGroup>
+    <Content Include="$(SolutionRoot)Applications\Install\hi\LanguageSettings.xml" Link="hi\LanguageSettings.xml" CopyToOutputDirectory="PreserveNewest" />
     <DefaultUserFiles Include="$(SolutionRoot)\Applications\Install\Users\**\*">
       <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
     </DefaultUserFiles>

@@ -27,6 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\ACATResources\ACATResources.csproj" />
+    <InternalsVisibleTo Include="ACATCore.Tests.Configuration" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Accessibility" />

@@ -196,6 +196,11 @@ namespace ACAT.Core.UserControlManagement
         /// <returns>true on success</returns>
         public static bool Load(IEnumerable<String> extensionDirs)
         {
+            return Load(extensionDirs, FileUtils.GetPanelConfigDir());
+        }
+
+        internal static bool Load(IEnumerable<String> extensionDirs, string configsDir)
+        {
             _masterUserControlConfigMapTable = new Dictionary<Guid, UserControlConfigMapEntry>();
 
             _ConfigIdMapTable = new Dictionary<string, List<Guid>>();
@@ -217,19 +222,18 @@ namespace ACAT.Core.UserControlManagement
             }
 
             // load the usercontrolconfigmap.xml file
-            var usercontrolConfigMapFile = Path.Combine(FileUtils.GetPanelConfigDir(), UserControlConfigMapFileName);
+            var usercontrolConfigMapFile = Path.Combine(configsDir, UserControlConfigMapFileName);
             LoadUserControlConfigMap(usercontrolConfigMapFile);
 
-            var configsDir = FileUtils.GetPanelConfigDir();
             _logger?.LogDebug("Loading resources from {ConfigsDir}", configsDir);
 
             // load the panels from the default culture (which is English)
-            var resourcesDir = Path.Combine(FileUtils.GetPanelConfigDir(), "common");
+            var resourcesDir = Path.Combine(configsDir, "common");
             _logger?.LogDebug("Default resources directory: {ResourcesDir}", resourcesDir);
             load(resourcesDir, "*.xml");
 
             // Also pick up any overrides for the current culture
-            resourcesDir = Path.Combine(FileUtils.GetPanelConfigDir(), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            resourcesDir = Path.Combine(configsDir, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
             _logger?.LogDebug("Culture-specific resources directory: {ResourcesDir}", resourcesDir);
             load(resourcesDir, "*.xml");
 

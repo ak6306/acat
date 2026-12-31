@@ -8,6 +8,7 @@
 using ACAT.Core.UserManagement;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -33,7 +34,7 @@ namespace ACAT.Core.Utility
         /// <summary>
         /// Language-specific settings
         /// </summary>
-        private static LanguageSettings _languageSettings;
+        private static readonly ConcurrentDictionary<string, LanguageSettings> _languageSettings = new();
 
         /// <summary>
         /// Enumerates languages installed in the application directory of
@@ -193,20 +194,20 @@ namespace ACAT.Core.Utility
         /// <returns>language settings object</returns>
         public static LanguageSettings LanguageSettings()
         {
-            if (_languageSettings == null)
-            {
-                var languageSettingsFile = Path.Combine(FileUtils.GetResourcesDir(), LanguageSettingsFileName);
-                if (!File.Exists(languageSettingsFile))
-                {
-                    languageSettingsFile = Path.Combine(FileUtils.GetDefaultResourcesDir(), LanguageSettingsFileName);
-                }
+            return _languageSettings.GetOrAdd(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, LoadLanguageSettings);
+        }
 
-                _languageSettings = File.Exists(languageSettingsFile)
-                                        ? Utility.LanguageSettings.Load<LanguageSettings>(languageSettingsFile)
-                                        : new LanguageSettings();
+        private static LanguageSettings LoadLanguageSettings(string language)
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, language, LanguageSettingsFileName);
+            if (!File.Exists(path))
+            {
+                path = Path.Combine(AppContext.BaseDirectory, "en", LanguageSettingsFileName);
             }
 
-            return _languageSettings;
+            return File.Exists(path)
+                ? Utility.LanguageSettings.Load<LanguageSettings>(path, saveAfterLoad: false)
+                : new LanguageSettings();
         }
 
         /// <summary>

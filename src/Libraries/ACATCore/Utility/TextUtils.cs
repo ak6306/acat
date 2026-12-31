@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 using System;
+using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 using Microsoft.Extensions.Logging;
@@ -140,7 +141,7 @@ namespace ACAT.Core.Utility
                 }
 
                 // cursor is at a word.  Needs to be replaced
-                if (IsWordElement(inputString[index]))
+                if (IsWordElement(inputString, index))
                 {
                     insertOrReplaceOffset = getWordToReplace(inputString, caretPos, out wordToReplace);
                     _logger.LogDebug("iswordelement is true.  return false " + insertOrReplaceOffset);
@@ -293,8 +294,7 @@ namespace ACAT.Core.Utility
 
                 while (currentCaretPos < text.Length - 1)
                 {
-                    ch = text[currentCaretPos];
-                    if (IsWordElement(ch))
+                    if (IsWordElement(text, currentCaretPos))
                     {
                         break;
                     }
@@ -352,8 +352,7 @@ namespace ACAT.Core.Utility
 
                 while (currentCaretPos < text.Length - 1)
                 {
-                    ch = text[currentCaretPos];
-                    if (IsWordElement(ch))
+                    if (IsWordElement(text, currentCaretPos))
                     {
                         break;
                     }
@@ -672,15 +671,6 @@ namespace ACAT.Core.Utility
                     index--;
                 }
 
-                _logger.LogDebug("HARRIS Before: index: " + index + " char:  [" + inputString[index] + "]");
-
-                /*
-                while (index >= 0 && (IsTerminator(inputString[index]) || inputString[index] == '-'))
-                {
-                    index--;
-                }
-                */
-
                 while (index >= 0 && IsTerminator(inputString[index]))
                 {
                     index--;
@@ -692,9 +682,6 @@ namespace ACAT.Core.Utility
                     countDash++;
                     index--;
                 }
-
-                _logger.LogDebug("HARRIS After index: " + index + " char:  [" + inputString[index] + "]");
-                _logger.LogDebug("HARRIS Count dash: " + countDash);
 
                 if (countDash > 1)
                 {
@@ -788,15 +775,6 @@ namespace ACAT.Core.Utility
                     index--;
                 }
 
-                _logger.LogDebug("HARRIS Before: index: " + index + " char:  [" + inputString[index] + "]");
-
-                /*
-                while (index >= 0 && (IsTerminator(inputString[index]) || inputString[index] == '-'))
-                {
-                    index--;
-                }
-                */
-
                 while (index >= 0 && IsTerminator(inputString[index]))
                 {
                     index--;
@@ -808,9 +786,6 @@ namespace ACAT.Core.Utility
                     countDash++;
                     index--;
                 }
-
-                _logger.LogDebug("HARRIS After index: " + index + " char:  [" + inputString[index] + "]");
-                _logger.LogDebug("HARRIS Count dash: " + countDash);
 
                 if (countDash > 1)
                 {
@@ -840,8 +815,7 @@ namespace ACAT.Core.Utility
                 }
                 else
                 {
-                    //while (index >= 0 && inputString[index] != '-' && !Char.IsWhiteSpace(inputString[index]) && !TextUtils.IsSentenceTerminator(inputString[index]))
-                    while (index >= 0 && IsWordElement(inputString[index]))
+                    while (index >= 0 && IsWordElement(inputString, index))
                     {
                         index--;
                     }
@@ -948,7 +922,7 @@ namespace ACAT.Core.Utility
             {
                 while (currentCaretPos > 0)
                 {
-                    if (IsWordElement(text[currentCaretPos]))
+                    if (IsWordElement(text, currentCaretPos))
                     {
                         break;
                     }
@@ -968,7 +942,7 @@ namespace ACAT.Core.Utility
 
             while (currentCaretPos < text.Length - 1)
             {
-                if (IsWordElement(text[currentCaretPos]))
+                if (IsWordElement(text, currentCaretPos))
                 {
                     break;
                 }
@@ -993,8 +967,7 @@ namespace ACAT.Core.Utility
 
             while (currentCaretPos > 0)
             {
-                char ch = text[currentCaretPos];
-                if (IsWordElement(ch))
+                if (IsWordElement(text, currentCaretPos))
                 {
                     break;
                 }
@@ -1014,7 +987,7 @@ namespace ACAT.Core.Utility
 
             while (currentCaretPos < initialCaretPos && currentCaretPos < text.Length - 1)
             {
-                if (IsWordElement(text[currentCaretPos]))
+                if (IsWordElement(text, currentCaretPos))
                 {
                     break;
                 }
@@ -1065,7 +1038,7 @@ namespace ACAT.Core.Utility
 
                 while (startPos >= 0)
                 {
-                    if (!IsWordElement(inputString[startPos]))
+                    if (!IsWordElement(inputString, startPos))
                     {
                         break;
                     }
@@ -1073,14 +1046,10 @@ namespace ACAT.Core.Utility
                     startPos--;
                 }
 
-                //startPos++;
-
-                if (startPos < 0)
+                if (startPos < caretPos)
                 {
-                    startPos = 0;
+                    startPos++;
                 }
-
-                //int endPos = caretPos;
 
                 int endPos = caretPos - 1;
                 if (endPos < 0)
@@ -1090,7 +1059,7 @@ namespace ACAT.Core.Utility
 
                 while (endPos < inputString.Length)
                 {
-                    if (!IsWordElement(inputString[endPos]))
+                    if (!IsWordElement(inputString, endPos))
                     {
                         break;
                     }
@@ -1245,10 +1214,57 @@ namespace ACAT.Core.Utility
         /// <returns>true if so</returns>
         public static bool IsWordElement(char c)
         {
-            // 0x2019 is a closed single quote
-            //var retVal = Char.IsLetterOrDigit(c) || c == '\'' || c == '-' || c == 0x2019;
-            var retVal = Char.IsLetterOrDigit(c) || c == '\'' || c == 0x2019;
-            return retVal;
+            return Char.IsLetterOrDigit(c) || c == '\'' || c == 0x2019 || IsDevanagariMark(c);
+        }
+
+        public static bool IsDevanagariContinuation(string text, int index)
+        {
+            if (String.IsNullOrEmpty(text) || index <= 0 || index >= text.Length)
+            {
+                return false;
+            }
+
+            char current = text[index];
+            if (current == '\u200C' || current == '\u200D')
+            {
+                if (index < 2 || index + 1 >= text.Length || text[index - 1] != '\u094D' || !IsDevanagariLetter(text[index + 1]))
+                {
+                    return false;
+                }
+
+                index--;
+            }
+            else if (!IsDevanagariMark(current))
+            {
+                return false;
+            }
+
+            do
+            {
+                index--;
+            }
+            while (index > 0 && IsDevanagariMark(text[index]));
+
+            return IsDevanagariLetter(text[index]);
+        }
+
+        private static bool IsDevanagariLetter(char c)
+        {
+            return c >= '\u0900' && c <= '\u097F' && Char.IsLetter(c);
+        }
+
+        private static bool IsDevanagariMark(char c)
+        {
+            return c >= '\u0900' && c <= '\u097F' &&
+                Char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
+        }
+
+        private static bool IsWordElement(string text, int index)
+        {
+            char c = text[index];
+            return IsDevanagariMark(c) || c == '\u200C' || c == '\u200D'
+                ? IsDevanagariContinuation(text, index)
+                : IsWordElement(c);
         }
 
         private static string getTextBeginning(string input, int maxLength)
@@ -1292,7 +1308,7 @@ namespace ACAT.Core.Utility
             _logger.LogDebug("Enter startPos: " + startPos);
             while (startPos >= 0)
             {
-                if (!IsWordElement(inputString[startPos]))
+                if (!IsWordElement(inputString, startPos))
                 {
                     _logger.LogDebug("Breaking. No word element at : " + startPos);
                     break;
@@ -1316,7 +1332,7 @@ namespace ACAT.Core.Utility
 
             while (endPos < inputString.Length)
             {
-                if (!IsWordElement(inputString[endPos]))
+                if (!IsWordElement(inputString, endPos))
                 {
                     _logger.LogDebug("Breaking. No word element at : " + endPos);
                     break;

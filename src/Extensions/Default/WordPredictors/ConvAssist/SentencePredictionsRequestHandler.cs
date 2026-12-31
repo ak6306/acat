@@ -126,7 +126,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
                             try
                             {
                                 _logger?.LogDebug("Processing sentence predictions, predictedSentences: '{Sentences}'", predictedSentences);
-                                result = ProcessSentencesPredictions(predictedSentences, currentWord);
+                                result = ProcessSentencesPredictions(predictedSentences, _logger);
                                 _logger?.LogInformation("ProcessSentencesPredictions returned {Count} results: [{Results}]", 
                                     result.Count, String.Join(", ", result));
                             }
@@ -184,7 +184,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
         /// <param name="predictions">Result from ConvAssist</param>
         /// <param name="currentWord">Word if the cursors is in the middle of a word</param>
         /// <returns>List of predictions with a keyword to tell apart wach type</returns>
-        private List<string> ProcessSentencesPredictions(string predictions, string currentWord)
+        internal static List<string> ProcessSentencesPredictions(string predictions, ILogger logger)
         {
             StringBuilder resultFullPredictionWords = new();
             WordAndCharacterPredictionResponse answer = new();
@@ -251,7 +251,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
             }
             catch (Exception sentencesLetters)
             {
-                _logger?.LogError(sentencesLetters, "ConvAssist Predict sentencesLetters");
+                logger?.LogError(sentencesLetters, "ConvAssist Predict sentencesLetters");
             }
             return retVal;
         }

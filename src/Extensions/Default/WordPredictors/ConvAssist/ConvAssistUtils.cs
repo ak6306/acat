@@ -91,9 +91,10 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
 
             var sb = new StringBuilder(input.Length);
 
-            foreach (char c in input)
+            for (int index = 0; index < input.Length; index++)
             {
-                if (char.IsLetterOrDigit(c)) // keeps all Unicode letters and digits
+                char c = input[index];
+                if (char.IsLetterOrDigit(c) || TextUtils.IsDevanagariContinuation(input, index))
                 {
                     sb.Append(c);
                 }

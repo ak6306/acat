@@ -119,7 +119,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
 
                         try
                         {
-                            result = ProcessWordPredictions(WordPredictor, predictedWords, currentWord);
+                            result = ProcessWordPredictions(WordPredictor, predictedWords, currentWord, _logger);
                         }
                         catch (Exception)
                         {
@@ -160,7 +160,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
         /// <param name="predictions">Result from ConvAssist</param>
         /// <param name="currentWord">Word if the cursors is in the middle of a word</param>
         /// <returns>List of predictions with a keyword to tell apart wach type</returns>
-        private List<string> ProcessWordPredictions(ConvAssistWordPredictor wordPredictor, string predictions, string currentWord)
+        internal static List<string> ProcessWordPredictions(ConvAssistWordPredictorBase wordPredictor, string predictions, string currentWord, ILogger logger)
         {
             StringBuilder resultFullPredictionWords = new();
             WordAndCharacterPredictionResponse answer = new();
@@ -250,7 +250,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
             }
             catch (Exception words)
             {
-                _logger?.LogError(words, "ConvAssist Predict Words");
+                logger?.LogError(words, "ConvAssist Predict Words");
             }
             // Keyword to split between predictions
             retVal.Add("&LETTERS");
@@ -278,7 +278,7 @@ namespace ACAT.Extensions.WordPredictors.ConvAssist
             }
             catch (Exception letters)
             {
-                _logger?.LogError(letters, "ConvAssist Predict letters");
+                logger?.LogError(letters, "ConvAssist Predict letters");
             }
             return retVal;
         }

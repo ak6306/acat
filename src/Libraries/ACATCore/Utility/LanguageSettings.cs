@@ -39,6 +39,13 @@ namespace ACAT.Core.Utility
         /// </summary>
         public String TerminatorChars = ".?!,:;";
 
+        public bool SkipSpaceBeforeWhitespace;
+
+        public bool ShouldInsertSpaceAfter(char punctuation, char nextCharacter)
+        {
+            return IsInsertSpaceAfterChar(punctuation) && (!SkipSpaceBeforeWhitespace || !Char.IsWhiteSpace(nextCharacter));
+        }
+
         /// <summary>
         /// Returns true if the specifed character is one of the characters
         /// whose preceding white spaces will be deleted.

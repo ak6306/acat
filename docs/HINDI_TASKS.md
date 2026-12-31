@@ -2,7 +2,7 @@
 
 [Implementation plan](HINDI_LANGUAGE_SUPPORT_PLAN.md) · [Model test results](HINDI_GPT2_COMPATIBILITY.md)
 
-Start with **HI-01**. Complete sections 1–5 for the first ACAT Talk keyboard release. Section 6 can proceed independently once the shared text path works. Keep model downloads optional.
+Next, record the interactive Talk baseline in **HI-02**. Complete sections 1–5 for the first ACAT Talk keyboard release. Section 6 can proceed independently once the shared text path works. Keep model downloads optional.
 
 ## Completed groundwork
 
@@ -13,17 +13,17 @@ Start with **HI-01**. Complete sections 1–5 for the first ACAT Talk keyboard r
 
 ## 1. Baseline and startup
 
-- [ ] **HI-01** Test English and Spanish resource discovery and keyboard override order.
+- [x] **HI-01** Test English and Spanish resource discovery and keyboard override order.
 - [ ] **HI-02** Record switch and mouse behavior in Talk with fresh and existing profiles.
 - [ ] **HI-03** Add Hindi onboarding and Talk strings. Verify English fallback for missing keys.
 - [ ] **HI-04** Apply the selected culture before initializing panels. Verify Hindi survives restart.
-- [ ] **HI-05** Package Hindi punctuation settings and test spacing around `।` and `॥`.
+- [x] **HI-05** Package Hindi punctuation settings and test spacing around `।` and `॥`.
 - [ ] **HI-06** Open Hindi Talk offline without starting ConvAssist or requiring a Hindi voice.
 
 ## 2. Shared text handling
 
-- [ ] **HI-07** Preserve Hindi marks and conjuncts in `TextUtils`. Test previous-word deletion.
-- [ ] **HI-08** Fix mark loss in both prediction handlers. Verify `आप कैसे हैं` survives filtering.
+- [x] **HI-07** Preserve Hindi marks and conjuncts in `TextUtils`. Test previous-word deletion.
+- [x] **HI-08** Fix mark loss in both prediction handlers. Verify `आप कैसे हैं` survives filtering.
 - [ ] **HI-09** Insert or replace Unicode text at the caret with one undo step and no extra space.
 - [ ] **HI-10** Route switch and mouse actions through one Talk input session. Reject stale selections.
 
