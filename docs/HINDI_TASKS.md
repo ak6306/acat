@@ -2,7 +2,7 @@
 
 [Implementation plan](HINDI_LANGUAGE_SUPPORT_PLAN.md) · [Model test results](HINDI_GPT2_COMPATIBILITY.md)
 
-Next, record the interactive Talk baseline in **HI-02**. Complete sections 1–5 for the first ACAT Talk keyboard release. Section 6 can proceed independently once the shared text path works. Keep model downloads optional.
+Next, finish the live Talk checks in **HI-02**, **HI-04** and **HI-06**. **HI-09** can proceed independently. Complete sections 1–5 for the first ACAT Talk keyboard release. Keep model downloads optional.
 
 ## Completed groundwork
 
@@ -15,10 +15,12 @@ Next, record the interactive Talk baseline in **HI-02**. Complete sections 1–5
 
 - [x] **HI-01** Test English and Spanish resource discovery and keyboard override order.
 - [ ] **HI-02** Record switch and mouse behavior in Talk with fresh and existing profiles.
-- [ ] **HI-03** Add Hindi onboarding and Talk strings. Verify English fallback for missing keys.
+- [x] **HI-03** Add Hindi onboarding and Talk strings. Verify English fallback for missing keys.
 - [ ] **HI-04** Apply the selected culture before initializing panels. Verify Hindi survives restart.
 - [x] **HI-05** Package Hindi punctuation settings and test spacing around `।` and `॥`.
 - [ ] **HI-06** Open Hindi Talk offline without starting ConvAssist or requiring a Hindi voice.
+
+The [startup tests](../src/Libraries/ACATCore.Tests.Configuration/HindiStartupTests.cs) exercise the picker, profile reload, missing voice and offline predictor in isolation. To complete HI-04 and HI-06, start Talk with a fresh Hindi profile, close and reopen the application, check for a ConvAssist process on both launches and verify the keyboard remains usable with no Hindi voice installed.
 
 ## 2. Shared text handling
 

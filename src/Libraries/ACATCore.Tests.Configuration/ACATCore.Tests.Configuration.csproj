@@ -25,6 +25,8 @@
     <ProjectReference Include="..\ACATCore\ACAT.Core.csproj" />
     <ProjectReference Include="..\ACATCore.Tests.Shared\ACATCore.Tests.Shared.csproj" />
     <ProjectReference Include="$(SolutionRoot)Extensions\ACAT.Extensions.UI\ACAT.Extensions.UI.csproj" />
+    <ProjectReference Include="$(SolutionRoot)Extensions\ACAT.Extensions.Onboarding\ACAT.Extensions.Onboarding.csproj" />
+    <ProjectReference Include="$(SolutionRoot)Extensions\Default\TTSEngines\SAPIEngine\ACAT.Extensions.TTSEngines.SAPIEngine.csproj" />
     <Content Include="$(SolutionRoot)ACATResources\panelconfigs\**\*.xml" Link="panelconfigs\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

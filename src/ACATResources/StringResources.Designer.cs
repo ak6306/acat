@@ -5522,5 +5522,103 @@ namespace ACATResources {
                 return ResourceManager.GetString("ConfigureSwitch_Prompt", resourceCulture);
             }
         }
+        public static string HindiDirectKeyboard
+        {
+            get
+            {
+                return ResourceManager.GetString("HindiDirectKeyboard", resourceCulture);
+            }
+        }
+        public static string HindiPhoneticKeyboard
+        {
+            get
+            {
+                return ResourceManager.GetString("HindiPhoneticKeyboard", resourceCulture);
+            }
+        }
+        public static string ChooseHindiWord
+        {
+            get
+            {
+                return ResourceManager.GetString("ChooseHindiWord", resourceCulture);
+            }
+        }
+        public static string KeepLatinText
+        {
+            get
+            {
+                return ResourceManager.GetString("KeepLatinText", resourceCulture);
+            }
+        }
+        public static string PredictionUnavailable
+        {
+            get
+            {
+                return ResourceManager.GetString("PredictionUnavailable", resourceCulture);
+            }
+        }
+        public static string VoiceUnavailable
+        {
+            get
+            {
+                return ResourceManager.GetString("VoiceUnavailable", resourceCulture);
+            }
+        }
+        public static string Finish
+        {
+            get
+            {
+                return ResourceManager.GetString("Finish", resourceCulture);
+            }
+        }
+        public static string WelcomeBlurb
+        {
+            get
+            {
+                return ResourceManager.GetString("WelcomeBlurb", resourceCulture);
+            }
+        }
+        public static string TalkModeSentence
+        {
+            get
+            {
+                return ResourceManager.GetString("TalkModeSentence", resourceCulture);
+            }
+        }
+        public static string TalkModeCanned
+        {
+            get
+            {
+                return ResourceManager.GetString("TalkModeCanned", resourceCulture);
+            }
+        }
+        public static string TalkModeShorthand
+        {
+            get
+            {
+                return ResourceManager.GetString("TalkModeShorthand", resourceCulture);
+            }
+        }
+        public static string CountdownSeconds
+        {
+            get
+            {
+                return ResourceManager.GetString("CountdownSeconds", resourceCulture);
+            }
+        }
+        public static string CountdownSecond
+        {
+            get
+            {
+                return ResourceManager.GetString("CountdownSecond", resourceCulture);
+            }
+        }
+        public static string OnboardingSaveFailed
+        {
+            get
+            {
+                return ResourceManager.GetString("OnboardingSaveFailed", resourceCulture);
+            }
+        }
     }
 }

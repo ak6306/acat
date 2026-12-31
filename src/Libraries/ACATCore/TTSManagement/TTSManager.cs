@@ -447,6 +447,10 @@ namespace ACAT.Core.TTSManagement
                     saveSettings(ttsEngine);
                     ActiveEngine = ttsEngine;
                 }
+                else
+                {
+                    ttsEngine.Dispose();
+                }
             }
             catch (Exception ex)
             {

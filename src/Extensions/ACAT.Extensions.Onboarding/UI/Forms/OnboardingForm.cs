@@ -28,9 +28,6 @@ namespace ACAT.Extensions.Onboarding.UI.Forms
         public OnboardingSequence Sequence { get; set; }
 
         public bool QuitOnboarding = false;
-        private readonly string buttonBackText = StringResources.buttonBack;
-        private readonly string buttonCancelText = StringResources.buttonCancel;
-        private readonly string buttonNextText = StringResources.buttonNext;
         private readonly Dictionary<OnboardingButtonTypes, Tuple<Color, Color>> _buttonColors = new();
         private readonly Dictionary<Control, OnboardingButtonTypes> _buttonMap = new();
         private IOnboardingExtension _currentOnboardExtension = null;
@@ -176,9 +173,7 @@ namespace ACAT.Extensions.Onboarding.UI.Forms
             if (_onboardingWizard.IsLastOnboardingExtension(_currentOnboardExtension) &&
                 _currentOnboardExtension.IsLastStep(_currentStep.StepId))
             {
-                saveOnboardingComplete();
-
-                Close();
+                quit(Reason.OnboardingComplete, false);
                 return;
             }
 
@@ -347,14 +342,14 @@ namespace ACAT.Extensions.Onboarding.UI.Forms
                     }
                 }
 
-                FormClosing -= OnboardingForm_FormClosing;
-                removeOnboardingUserControl();
-
-                if (reason == Reason.OnboardingComplete)
+                if (reason == Reason.OnboardingComplete && !_onboardingWizard.Complete(CoreGlobals.AppPreferences))
                 {
-                    saveOnboardingComplete();
+                    ConfirmBoxOneOption.ShowDialog(StringResources.OnboardingSaveFailed, "", StringResources.OK);
+                    QuitOnboarding = true;
                 }
 
+                FormClosing -= OnboardingForm_FormClosing;
+                removeOnboardingUserControl();
                 Close();
             }
         }
@@ -406,18 +401,11 @@ namespace ACAT.Extensions.Onboarding.UI.Forms
             }
         }
 
-        private void saveOnboardingComplete()
-        {
-            CoreGlobals.AppPreferences.OnboardingComplete = true;
-
-            CoreGlobals.AppPreferences.Save();
-        }
-
         private void setButtonDefaults()
         {
-            buttonNext.Text = buttonNextText;
-            buttonBack.Text = buttonBackText;
-            buttonCancel.Text = buttonCancelText;
+            buttonNext.Text = StringResources.buttonNext;
+            buttonBack.Text = StringResources.buttonBack;
+            buttonCancel.Text = StringResources.buttonCancel;
 
             enableButton(_buttonMap[buttonNext], true);
             enableButton(_buttonMap[buttonBack], true);
@@ -447,7 +435,7 @@ namespace ACAT.Extensions.Onboarding.UI.Forms
             if (_currentOnboardExtension != null && _onboardingWizard.IsLastOnboardingExtension(_currentOnboardExtension) &&
                 _currentOnboardExtension.IsLastStep(_currentStep.StepId))
             {
-                buttonNext.Text = "Finish";
+                buttonNext.Text = StringResources.Finish;
             }
         }
     }

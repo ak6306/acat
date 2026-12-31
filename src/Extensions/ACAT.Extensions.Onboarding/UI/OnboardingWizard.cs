@@ -8,6 +8,7 @@
 using ACAT.Core.CoreInterfaces;
 using ACAT.Core.Utility;
 using ACAT.Core.Utility.TypeLoader;
+using ACAT.Extensions.Onboarding.Onboarding;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -75,6 +76,23 @@ namespace ACAT.Extensions.Onboarding.UI
         public void AddToHistory(IOnboardingExtension obe, string step)
         {
             _history.Add(new OnboardingHistoryEntry(obe, step));
+        }
+
+        internal bool Complete(SystemPreferences preferences)
+        {
+            string previousLanguage = preferences.Language;
+            bool previousCompletion = preferences.OnboardingComplete;
+            var selection = _onboardingExtensions.OfType<OnboardingLanguageSelect>().FirstOrDefault();
+            preferences.Language = selection?.SelectedLanguage ?? previousLanguage;
+            preferences.OnboardingComplete = true;
+            if (preferences.Save())
+            {
+                return true;
+            }
+
+            preferences.Language = previousLanguage;
+            preferences.OnboardingComplete = previousCompletion;
+            return false;
         }
 
         public IOnboardingExtension GetNextOnboardingExtension()

@@ -20,7 +20,6 @@ namespace ACAT.Extensions.Onboarding.Onboarding
                     "Welcome onboarding")]
     public class OnboardingWelcome : OnboardingExtensionBase
     {
-        // TODO - Localize Me
         private const string Step1 = "STEP 1";
 
         private IOnboardingWizard _wizard;
@@ -32,7 +31,9 @@ namespace ACAT.Extensions.Onboarding.Onboarding
 
         public override IOnboardingUserControl GetFirstStep()
         {
-            return GetStep(Step1);
+            var welcome = new UserControlWelcome(_wizard, this, Step1) { AllowAutoStart = true };
+            welcome.Initialize();
+            return welcome;
         }
 
         public override IOnboardingUserControl GetStep(string stepId)

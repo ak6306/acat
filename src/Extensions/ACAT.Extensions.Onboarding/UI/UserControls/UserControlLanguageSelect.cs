@@ -5,14 +5,11 @@
 //
 ////////////////////////////////////////////////////////////////////////////
 
-//using ACATResources;
 using ACATResources;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
-using System.Threading;
 using System.Windows.Forms;
 using ACAT.Core.CoreInterfaces;
 
@@ -23,28 +20,30 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
     /// </summary>
     public partial class UserControlLanguageSelect : UserControl, IOnboardingUserControl
     {
-        public CultureInfo currentCulture = CultureInfo.CurrentUICulture;
+        public CultureInfo SelectedCulture { get; private set; } = CultureInfo.CurrentUICulture;
+        private readonly IOnboardingWizard _wizard;
         private readonly IOnboardingExtension _onboardingExtension;
         private readonly String _stepId;
         public UserControlLanguageSelect(IOnboardingWizard wizard, IOnboardingExtension onboardingExtension, String stepId)
         {
             InitializeComponent();
 
+            _wizard = wizard;
             _onboardingExtension = onboardingExtension;
             _stepId = stepId;
-            var _currentCultureId = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-            listBoxLanguages.SelectedIndexChanged += listBoxLanguages_SelectedIndexChanged;
 
             List<CultureInfo> installedCultures = ResourceHelper.GetAvailableResourceCultures(Assembly.GetExecutingAssembly());
 
             foreach (CultureInfo culture in installedCultures)
             {
-                int index = listBoxLanguages.Items.Add(new LanguageItem(culture.DisplayName, culture));
+                int index = listBoxLanguages.Items.Add(new LanguageItem(culture.NativeName, culture));
                 if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals(culture.TwoLetterISOLanguageName))
                 {
-                    currentCulture = culture;
+                    listBoxLanguages.SelectedIndex = index;
                 }
             }
+
+            listBoxLanguages.SelectedIndexChanged += listBoxLanguages_SelectedIndexChanged;
         }
 
         public IOnboardingExtension OnboardingExtension
@@ -70,10 +69,6 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
 
         public void OnAdded()
         {
-            //if (listBoxLanguages.Items.Count > 0)
-            //{
-            //    listBoxLanguages.SelectedIndex = listBoxLanguages.Items.IndexOf(currentCulture);
-            //}
         }
 
         public bool OnPreAdd()
@@ -83,6 +78,7 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
 
         public void OnRemoved()
         {
+            Dispose();
         }
 
         public bool QueryCancelOnboarding()
@@ -100,27 +96,17 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
             return true;
         }
 
-        private void ApplyResourcesToControls(Control control, ComponentResourceManager resources)
-        {
-            foreach (Control childControl in control.Controls)
-            {
-                resources.ApplyResources(childControl, childControl.Name, Thread.CurrentThread.CurrentUICulture);
-                ApplyResourcesToControls(childControl, resources);
-            }
-        }
-
         private void listBoxLanguages_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var selectedItem = listBoxLanguages.SelectedItem as LanguageItem;
-            if (selectedItem != null)
+            if (listBoxLanguages.SelectedItem is LanguageItem selectedItem)
             {
-                Thread.CurrentThread.CurrentUICulture = selectedItem.CultureInfo;
-                Thread.CurrentThread.CurrentCulture = selectedItem.CultureInfo;
-
-                //var resourcesAssembly = typeof(ACATResources.ResourceHelper).Assembly;
-                _ = new ComponentResourceManager(typeof(UserControlLanguageSelect));
-                //ApplyResourcesToControls(this, resourceManager);
-                currentCulture = selectedItem.CultureInfo;
+                SelectedCulture = CultureInfo.CreateSpecificCulture(selectedItem.CultureInfo.Name);
+                CultureInfo.CurrentUICulture = SelectedCulture;
+                CultureInfo.CurrentCulture = SelectedCulture;
+                label1.Text = StringResources.PleaseSelectYourLanguage;
+                _wizard.SetButtonText(OnboardingButtonTypes.ButtonNext, StringResources.buttonNext);
+                _wizard.SetButtonText(OnboardingButtonTypes.ButtonBack, StringResources.buttonBack);
+                _wizard.SetButtonText(OnboardingButtonTypes.ButtonCancel, StringResources.buttonCancel);
             }
         }
     }

@@ -57,6 +57,10 @@ namespace ACAT.Extensions.UI.Scanners
 
         public override ITextController TextController => ScannerCommon.TextController;
 
+        private static bool PredictionAvailable => Context.AppWordPredictionManager.ActiveWordPredictor is not NullWordPredictor;
+
+        private static bool SpeechAvailable => Context.AppTTSManager.ActiveEngine is not NullTTSEngine;
+
         public override bool CheckCommandEnabled(CommandEnabledArg arg)
         {
             switch (arg.Command)
@@ -72,14 +76,19 @@ namespace ACAT.Extensions.UI.Scanners
 
                 case "CmdSpeak":
                     arg.Handled = true;
-                    arg.Enabled = Context.AppWordPredictionManager.ActiveWordPredictor.GetMode() != WordPredictionModes.CannedPhrases &&
+                    arg.Enabled = SpeechAvailable && Context.AppWordPredictionManager.ActiveWordPredictor.GetMode() != WordPredictionModes.CannedPhrases &&
                                     _textBoxTalkWindow != null && _textBoxTalkWindow.Text.Length != 0;
+                    break;
+
+                case "CmdEntryModeSelect" when !PredictionAvailable:
+                    arg.Handled = true;
+                    arg.Enabled = false;
                     break;
 
                 case "CmdSaveToCanned":
                     arg.Handled = true;
                     WordPredictionModes mode = Context.AppWordPredictionManager.ActiveWordPredictor.GetMode();
-                    arg.Enabled = mode != WordPredictionModes.None && mode != WordPredictionModes.CannedPhrases &&
+                    arg.Enabled = PredictionAvailable && mode != WordPredictionModes.None && mode != WordPredictionModes.CannedPhrases &&
                         _textBoxTalkWindow != null && _textBoxTalkWindow.Text.Length != 0;
                     break;
 
@@ -99,8 +108,16 @@ namespace ACAT.Extensions.UI.Scanners
         public override bool HandleInitialize(StartupArg startupArg)
         {
             ScannerCommon.UserControlManager.GridScanIterations = Common.AppPreferences.GridScanIterations;
-            ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelWordPrediction, "wordPrediction", "WordPredictionUserControl");
-            ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelSentencePrediction, "sentencePrediction", "SentencePredictionUserControl");
+            if (PredictionAvailable)
+            {
+                ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelWordPrediction, "wordPrediction", "WordPredictionUserControl");
+                ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelSentencePrediction, "sentencePrediction", "SentencePredictionUserControl");
+            }
+            else
+            {
+                panelWordPrediction.Visible = false;
+                panelSentencePrediction.Visible = false;
+            }
             ScannerCommon.UserControlManager.AddUserControlByKeyOrName(panelKeyboard, "keyboard", "KeyboardQwertyUserControl");
             _textBoxUserControl = new TalkWindowTextBoxUserControl(this, panelTextBox);
             _textBoxPhraseModeUserControl = new TalkWindowTextBoxPhraseModeUserControl(this, panelTextBox);
@@ -109,7 +126,7 @@ namespace ACAT.Extensions.UI.Scanners
 
             Context.AppWordPredictionManager.ActiveWordPredictor.EvtModeChanged += ActiveWordPredictor_EvtModeChanged;
 
-            if (startupArg.PredictionMode != WordPredictionModes.None)
+            if (PredictionAvailable && startupArg.PredictionMode != WordPredictionModes.None)
             {
                 Context.AppWordPredictionManager.ActiveWordPredictor.SetMode(startupArg.PredictionMode);
             }
@@ -316,23 +333,22 @@ namespace ACAT.Extensions.UI.Scanners
 
             Invoke(new MethodInvoker(delegate
             {
-                String modeStr = String.Empty; ;
-                switch (mode)
+                if (!PredictionAvailable)
                 {
-                    case WordPredictionModes.Sentence:
-                        modeStr = "Sentence";
-                        break;
-
-                    case WordPredictionModes.CannedPhrases:
-                        modeStr = "Canned Phrase";
-                        break;
-
-                    case WordPredictionModes.Shorthand:
-                        modeStr = "Shorthand";
-                        break;
+                    labelCurrentTypingMode.Text = SpeechAvailable
+                        ? StringResources.PredictionUnavailable
+                        : $"{StringResources.PredictionUnavailable} · {StringResources.VoiceUnavailable}";
+                    return;
                 }
 
-                labelCurrentTypingMode.Text = "Mode: " + modeStr;
+                string modeStr = mode switch
+                {
+                    WordPredictionModes.Sentence => StringResources.TalkModeSentence,
+                    WordPredictionModes.CannedPhrases => StringResources.TalkModeCanned,
+                    WordPredictionModes.Shorthand => StringResources.TalkModeShorthand,
+                    _ => String.Empty
+                };
+                labelCurrentTypingMode.Text = $"{StringResources.Mode}: {modeStr}";
             }));
         }
 
@@ -391,13 +407,14 @@ namespace ACAT.Extensions.UI.Scanners
 
         private void textToSpeech(String text)
         {
-            if (!String.IsNullOrEmpty(text))
+            if (SpeechAvailable && !String.IsNullOrEmpty(text))
             {
+                var engine = Context.AppTTSManager.ActiveEngine;
                 _logger.LogDebug("*** TTS *** : {Text}", text);
-                TTSManager.Instance.ActiveEngine.Speak(text);
+                engine.Speak(text);
                 _logger.LogDebug("*** TTS *** : sent text!");
 
-                AuditLog.Audit(new AuditEventTextToSpeech(TTSManager.Instance.ActiveEngine.Descriptor.Name));
+                AuditLog.Audit(new AuditEventTextToSpeech(engine.Descriptor.Name));
             }
         }
 
@@ -516,6 +533,7 @@ namespace ACAT.Extensions.UI.Scanners
                         break;
 
                     case "CmdEntryModeSelect":
+                        if (PredictionAvailable)
                         {
                             Form panel = Context.AppPanelManager.CreatePanel("WordPredictionSetModeScanner", "ACAT");
                             if (panel is IPanel)
@@ -526,7 +544,7 @@ namespace ACAT.Extensions.UI.Scanners
                         break;
 
                     case "CmdSaveToCanned":
-                        if (Context.AppWordPredictionManager.ActiveWordPredictor.GetMode() != WordPredictionModes.CannedPhrases)
+                        if (PredictionAvailable && Context.AppWordPredictionManager.ActiveWordPredictor.GetMode() != WordPredictionModes.CannedPhrases)
                         {
                             form.LearnCannedPhrases();
                         }

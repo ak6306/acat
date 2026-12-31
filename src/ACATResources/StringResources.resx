@@ -2052,4 +2052,46 @@ ACAT uses two metrics - “railing” and “impedance” - to check signal qual
   <data name="ConfigureSwitch_Prompt" xml:space="preserve">
     <value>ACAT is configured to trigger on the hotkey displayed in green below. Your switch should be pre-configured to send this hotkey when it is activated. Refer to the manual for your switch on how to do this. Alternatively, you can click on the buttons below to change ACAT's hotkey to match the hotkey configuration for your switch.</value>
   </data>
+  <data name="HindiDirectKeyboard" xml:space="preserve">
+    <value>Direct Devanagari</value>
+  </data>
+  <data name="HindiPhoneticKeyboard" xml:space="preserve">
+    <value>Phonetic Hindi</value>
+  </data>
+  <data name="ChooseHindiWord" xml:space="preserve">
+    <value>Choose a Hindi word</value>
+  </data>
+  <data name="KeepLatinText" xml:space="preserve">
+    <value>Keep Latin text</value>
+  </data>
+  <data name="PredictionUnavailable" xml:space="preserve">
+    <value>Predictions unavailable</value>
+  </data>
+  <data name="VoiceUnavailable" xml:space="preserve">
+    <value>Voice unavailable</value>
+  </data>
+  <data name="Finish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="WelcomeBlurb" xml:space="preserve">
+    <value>Enable communication through keyboard simulation, word prediction, and speech synthesis for people with limited speech and typing capabilities.</value>
+  </data>
+  <data name="TalkModeSentence" xml:space="preserve">
+    <value>Sentence</value>
+  </data>
+  <data name="TalkModeCanned" xml:space="preserve">
+    <value>Canned Phrase</value>
+  </data>
+  <data name="TalkModeShorthand" xml:space="preserve">
+    <value>Shorthand</value>
+  </data>
+  <data name="CountdownSeconds" xml:space="preserve">
+    <value>{0} secs</value>
+  </data>
+  <data name="CountdownSecond" xml:space="preserve">
+    <value>{0} sec</value>
+  </data>
+  <data name="OnboardingSaveFailed" xml:space="preserve">
+    <value>ACAT could not save your settings.</value>
+  </data>
 </root>

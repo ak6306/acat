@@ -19,6 +19,7 @@ namespace ACATCore.Tests.Configuration
         [DataRow("en-US", "Language")]
         [DataRow("es-ES", "Idioma")]
         [DataRow("es-MX", "Idioma")]
+        [DataRow("hi-IN", "भाषा")]
         public void AvailableResources_IncludeParentLanguage(string locale, string expected)
         {
             var culture = CultureInfo.GetCultureInfo(locale);

@@ -10,7 +10,6 @@ using ACAT.Extensions.Onboarding.UI.UserControls;
 using ACAT.Extensions.Onboarding.UI;
 using ACAT.Core.CoreInterfaces;
 using Microsoft.Extensions.Logging;
-using System.Globalization;
 
 namespace ACAT.Extensions.Onboarding.Onboarding
 {
@@ -23,8 +22,9 @@ namespace ACAT.Extensions.Onboarding.Onboarding
                     "Language select onboarding")]
     public class OnboardingLanguageSelect : OnboardingExtensionBase
     {
-        // TODO - Localize Me
         private const string Step1 = "STEP 1";
+
+        internal string SelectedLanguage { get; private set; }
 
         private readonly ILogger<OnboardingLanguageSelect> _logger;
         private IOnboardingWizard _wizard;
@@ -87,17 +87,10 @@ namespace ACAT.Extensions.Onboarding.Onboarding
 
         public override void OnEndStep(IOnboardingUserControl userControl, Reason reason)
         {
-            using var userControlLang = (UserControlLanguageSelect)userControl;
-            switch (userControl.StepId)
+            if (userControl is UserControlLanguageSelect language && reason == Reason.GotoNext)
             {
-                case Step1:
-                    CultureInfo cultureInfo = userControlLang.currentCulture;
-                    _logger.LogDebug("User selected language: {LanguageName}", cultureInfo.DisplayName);
-
-                    CoreGlobals.AppPreferences.Language = cultureInfo.TwoLetterISOLanguageName;
-                    CoreGlobals.AppPreferences.Save();
-
-                    break;
+                SelectedLanguage = language.SelectedCulture.TwoLetterISOLanguageName;
+                _logger.LogDebug("User selected language: {LanguageName}", SelectedLanguage);
             }
         }
     }

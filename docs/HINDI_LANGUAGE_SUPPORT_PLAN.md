@@ -6,13 +6,13 @@
 
 The first release lets a person select Hindi, type and correct a message in ACAT Talk using either direct Devanagari or phonetic Latin input, and move between the two with one switch or a mouse. Both methods work offline without a Hindi Windows keyboard or a prediction model. A phonetic spelling offers a short, scannable choice of Hindi words and the original Latin text.
 
-The agreed scope is Talk first and other Windows applications later. The layouts, ranking rules and editing behavior below are proposals for testing with Hindi-speaking switch users. The work is planned, not implemented.
+The agreed scope is Talk first and other Windows applications later. The layouts, ranking rules and editing behavior below are proposals for testing with Hindi-speaking switch users. The [task checklist](HINDI_TASKS.md) tracks implementation progress.
 
 ## 1. What Spanish localization actually provides
 
 Intel's [4.0 developer preview](https://github.com/intel/acat/releases/tag/v4.0.0-beta-1) describes Spanish as an example with unfinished keyboard and screen translation. In this checkout the relevant files are spread across the following projects. There is no `src/language/spanish` directory.
 
-| Area | Observed behavior in this fork | Consequence for Hindi |
+| Area | Observed behavior at the original baseline | Consequence for Hindi |
 | --- | --- | --- |
 | Shared strings | [ACATResources.csproj](../src/ACATResources/ACATResources.csproj) builds [StringResources.es.resx](../src/ACATResources/StringResources.es.resx) into `es/ACATResources.resources.dll`. Each of the neutral, English and Spanish files contains 600 entries. A lookup against the Debug build returned *Idioma* and *Editar* for `es-ES`, and *Language* and *Edit* for `hi-IN`. | Add a neutral `hi` satellite. Start with reviewed Talk and onboarding strings. Inventory missing keys, including form-specific resources, and test English fallback. |
 | Discovery | [Onboarding.cs](../src/Applications/AppCommon/Onboarding.cs) includes language selection before keyboard configuration. [ResourceHelper](../src/ACATResources/ResourceHelper.cs) looks for satellite DLLs. [OnboardingLanguageSelect](../src/Extensions/ACAT.Extensions.Onboarding/Onboarding/OnboardingLanguageSelect.cs) saves the two-letter language code. | Use `hi` on disk and in preferences. Accept `hi-IN` as a runtime culture. A keyboard directory alone cannot make Hindi appear. |
@@ -40,6 +40,8 @@ These [measurements](HINDI_GPT2_COMPATIBILITY.md) cover five generation requests
 
 ### Change 1 — Characterize the existing behavior
 
+**Live observation.** The English Release build opened Talk in Sentence mode with word and sentence suggestions. The window reported `TalkApplicationScannerQwerty` while its keyboard control was `KeyboardAbcUserControl`. Check the active control when recording the layout. Switch and mouse actuation, Spanish, profile comparisons and return from Numbers and Edit still need live verification.
+
 - Add automated checks to [ACATCore.Tests.Configuration](../src/Libraries/ACATCore.Tests.Configuration) for resource discovery, active widget values, unique IDs, matching layout and animation references, and language override precedence. Use isolated profile directories. Restore cultures and static state after each test.
 - Exercise English and Spanish in Talk with a fresh profile and an existing profile. Record the selected keyboard, actual loaded XML path, emitted text, punctuation, startup with unavailable prediction, and return from Numbers and Edit. Keep the Spanish path discrepancy visible in the test report.
 - Verify how [PanelConfigMap](../src/Libraries/ACATCore/PanelManagement/PanelConfig/PanelConfigMap.cs) resolves duplicate filenames. Its form-level loader walks the panel root, while the user-control loader explicitly layers cultures. Use unique names for new Talk-specific panels so the result is independent of directory traversal order.
@@ -47,6 +49,8 @@ These [measurements](HINDI_GPT2_COMPATIBILITY.md) cover five generation requests
 **Exit check:** A repeatable baseline identifies which files and controls are active. English and Spanish behavior can be compared after each change.
 
 ### Change 2 — Language selection and model-independent startup
+
+**Implementation status.** The [Hindi resources](../src/ACATResources/StringResources.hi.resx) contain 65 initial translations. The wizard previews the selection and saves `hi` on completion. Startup applies `hi-IN` before panel initialization. The [startup tests](../src/Libraries/ACATCore.Tests.Configuration/HindiStartupTests.cs) reload an isolated profile, check resource fallback and exercise the offline predictor and speech selection. Both Hindi keyboards and a full offline application restart remain unverified. Keep these builds internal.
 
 1. Add `src/ACATResources/StringResources.hi.resx` and the corresponding project entry. Include Hindi names for both input methods, navigation, editing, candidate selection, cancellation and unavailable features. Put new keys in the neutral resources too. Verify placeholder counts, accelerator keys and resource fallback.
 2. Include `hi/LanguageSettings.xml` in the build output via [ACATResources.csproj](../src/ACATResources/ACATResources.csproj). Reuse the common punctuation rules and add `।` and `॥` as sentence and phrase boundaries. Remove preceding auto-space and insert at most one following space. Read packaged defaults without trying to write to the installation directory. Invalidate cached language settings when the effective culture changes.

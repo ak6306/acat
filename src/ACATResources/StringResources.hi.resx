@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="HindiDirectKeyboard" xml:space="preserve">
+    <value>सीधी देवनागरी टाइपिंग</value>
+  </data>
+  <data name="HindiPhoneticKeyboard" xml:space="preserve">
+    <value>ध्वनि के अनुसार हिंदी टाइपिंग</value>
+  </data>
+  <data name="ChooseHindiWord" xml:space="preserve">
+    <value>हिंदी शब्द चुनें</value>
+  </data>
+  <data name="KeepLatinText" xml:space="preserve">
+    <value>रोमन लिपि में रखें</value>
+  </data>
+  <data name="PredictionUnavailable" xml:space="preserve">
+    <value>सुझाव उपलब्ध नहीं हैं</value>
+  </data>
+  <data name="VoiceUnavailable" xml:space="preserve">
+    <value>आवाज़ उपलब्ध नहीं है</value>
+  </data>
+  <data name="Finish" xml:space="preserve">
+    <value>पूरा करें</value>
+  </data>
+  <data name="WelcomeBlurb" xml:space="preserve">
+    <value>बोलने या टाइप करने में कठिनाई होने पर ACAT स्क्रीन पर कीबोर्ड, शब्द सुझाव और लिखे हुए पाठ को बोलकर सुनाने की सुविधा से संवाद करने में मदद करता है।</value>
+  </data>
+  <data name="TalkModeSentence" xml:space="preserve">
+    <value>वाक्य</value>
+  </data>
+  <data name="TalkModeCanned" xml:space="preserve">
+    <value>सहेजे गए वाक्यांश</value>
+  </data>
+  <data name="TalkModeShorthand" xml:space="preserve">
+    <value>संक्षिप्त रूप</value>
+  </data>
+  <data name="CountdownSeconds" xml:space="preserve">
+    <value>{0} सेकंड</value>
+  </data>
+  <data name="CountdownSecond" xml:space="preserve">
+    <value>{0} सेकंड</value>
+  </data>
+  <data name="OnboardingSaveFailed" xml:space="preserve">
+    <value>ACAT आपकी सेटिंग सहेज नहीं सका।</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="PleaseSelectYourLanguage" xml:space="preserve">
+    <value>अपनी भाषा चुनें</value>
+  </data>
+  <data name="PleaseSelectYourSwitchType" xml:space="preserve">
+    <value>अपने स्विच का प्रकार चुनें</value>
+  </data>
+  <data name="InitializeComponent_ChooseKeyboardConfiguration" xml:space="preserve">
+    <value>कीबोर्ड का लेआउट चुनें</value>
+  </data>
+  <data name="InitializeComponent_WelcomeTo" xml:space="preserve">
+    <value>स्वागत है</value>
+  </data>
+  <data name="InitializeComponent_Configure" xml:space="preserve">
+    <value>सेटिंग बदलें</value>
+  </data>
+  <data name="InitializeComponent_AssistiveContextAwareToolkit" xml:space="preserve">
+    <value>संदर्भ के अनुसार सहायता देने वाला टूलकिट</value>
+  </data>
+  <data name="InitializeComponent_StartingACAT" xml:space="preserve">
+    <value>ACAT शुरू हो रहा है…</value>
+  </data>
+  <data name="StartingACAT" xml:space="preserve">
+    <value>ACAT शुरू हो रहा है</value>
+  </data>
+  <data name="startPrompt" xml:space="preserve">
+    <value>ACAT xxx में शुरू होगा</value>
+  </data>
+  <data name="clickOnConfigure" xml:space="preserve">
+    <value>अपनी सेटिंग बदलने के लिए ‘सेटिंग बदलें’ पर क्लिक करें।</value>
+  </data>
+  <data name="buttonNext" xml:space="preserve">
+    <value>आगे</value>
+  </data>
+  <data name="buttonBack" xml:space="preserve">
+    <value>पीछे</value>
+  </data>
+  <data name="buttonCancel" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>आगे</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>पीछे</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>रद्द करें</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>बंद करें</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="ExitQuestion" xml:space="preserve">
+    <value>बाहर निकलें?</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="QuitApplication" xml:space="preserve">
+    <value>ऐप बंद करें?</value>
+  </data>
+  <data name="IncompleteConfiguration" xml:space="preserve">
+    <value>सेटिंग अभी पूरी नहीं हुई हैं।</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>ठीक है</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>हाँ</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>नहीं</value>
+  </data>
+  <data name="TalkWindow" xml:space="preserve">
+    <value>संवाद विंडो</value>
+  </data>
+  <data name="TalkApp" xml:space="preserve">
+    <value>संवाद</value>
+  </data>
+  <data name="ClearTalkWindow" xml:space="preserve">
+    <value>संवाद विंडो का पाठ मिटाएँ?</value>
+  </data>
+  <data name="ClearTalk" xml:space="preserve">
+    <value>मिटाएँ</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>मोड</value>
+  </data>
+  <data name="Speak" xml:space="preserve">
+    <value>बोलें</value>
+  </data>
+  <data name="Speaking" xml:space="preserve">
+    <value>बोल रहा है</value>
+  </data>
+  <data name="SpeakNow" xml:space="preserve">
+    <value>अभी बोलें?</value>
+  </data>
+  <data name="SpeakError" xml:space="preserve">
+    <value>बोलने में त्रुटि</value>
+  </data>
+  <data name="StartTypingText" xml:space="preserve">
+    <value>टाइप करना शुरू करें</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>संपादित करें</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>मिटाएँ</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>पूर्ववत करें</value>
+  </data>
+  <data name="EditPhrases" xml:space="preserve">
+    <value>वाक्यांश संपादित करें</value>
+  </data>
+  <data name="SwitchLanguage" xml:space="preserve">
+    <value>भाषा बदलें</value>
+  </data>
+  <data name="ConfirmSwitchLanguage" xml:space="preserve">
+    <value>क्या आप {0} चुनना चाहते हैं?</value>
+  </data>
+  <data name="SettingsWordPrediction" xml:space="preserve">
+    <value>शब्द सुझाव</value>
+  </data>
+  <data name="WordPredictionSettings" xml:space="preserve">
+    <value>शब्द सुझाव की सेटिंग</value>
+  </data>
+  <data name="WordCount" xml:space="preserve">
+    <value>शब्दों की संख्या</value>
+  </data>
+  <data name="InvalidKeyCombination" xml:space="preserve">
+    <value>कुंजियों का यह संयोजन मान्य नहीं है</value>
+  </data>
+  <data name="ConfigureKeyboardHotkey_Title" xml:space="preserve">
+    <value>कीबोर्ड शॉर्टकट चुनें</value>
+  </data>
+  <data name="ConfigureKeyboardHotkey_Prompt" xml:space="preserve">
+    <value>नीचे हरे रंग में दिखाया गया शॉर्टकट ACAT में चयन करता है। इसे बदलने के लिए बटनों से दूसरी कुंजियाँ चुनें।</value>
+  </data>
+  <data name="ConfigureSwitch_Title" xml:space="preserve">
+    <value>स्विच की सेटिंग</value>
+  </data>
+  <data name="ConfigureSwitch_Prompt" xml:space="preserve">
+    <value>स्विच दबाने पर नीचे हरे रंग में दिखाया गया शॉर्टकट भेजा जाना चाहिए। इसके लिए अपने स्विच की निर्देश पुस्तिका देखें। आप नीचे दिए बटनों से ACAT का शॉर्टकट भी अपने स्विच के अनुसार बदल सकते हैं।</value>
+  </data>
+  <data name="UserControlHardwareSwitchTestLabel1Text" xml:space="preserve">
+    <value>शॉर्टकट की सेटिंग गलत है। जाँचने के लिए पिछले चरण पर जाएँ।</value>
+  </data>
+</root>

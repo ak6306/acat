@@ -80,7 +80,7 @@ namespace ACAT.Core.WordPredictorManagement
         /// Initializes and instance of the WordPredictionManager class.
         /// </summary>
         /// <param name="logger">Logger instance</param>
-        private WordPredictionManager(ILogger<WordPredictionManager> logger, IEventBus eventBus = null)
+        internal WordPredictionManager(ILogger<WordPredictionManager> logger, IEventBus eventBus = null)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _eventBus = eventBus;
@@ -323,7 +323,23 @@ namespace ACAT.Core.WordPredictorManagement
         /// <returns>true on success</returns>
         public bool SetActiveWordPredictor(CultureInfo ci = null)
         {
-            ci ??= CultureInfo.DefaultThreadCurrentUICulture;
+            ci ??= CultureInfo.CurrentUICulture;
+
+            if (ci.TwoLetterISOLanguageName == "hi")
+            {
+                var predictor = new NullWordPredictor();
+                if (!predictor.Init(ci))
+                {
+                    predictor.Dispose();
+                    return false;
+                }
+
+                predictor.SetMode(WordPredictionModes.None);
+                _activeWordPredictor?.Dispose();
+                _activeWordPredictor = predictor;
+                _eventBus?.Publish(new WordPredictionContextChangedEvent(predictor));
+                return true;
+            }
 
             Guid guid = _wordPredictors.GetPreferredOrDefaultByCulture(ci);
             Guid cultureNeutralGuid = _wordPredictors.GetPreferredOrDefaultByCulture(null);
@@ -405,6 +421,7 @@ namespace ACAT.Core.WordPredictorManagement
                 _logger.LogTrace("");
 
                 Context.EvtCultureChanged -= Context_EvtCultureChanged;
+                AppDomain.CurrentDomain.AssemblyResolve -= currentDomain_AssemblyResolve;
 
                 if (disposing)
                 {

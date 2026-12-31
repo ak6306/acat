@@ -20,15 +20,13 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
     /// </summary>
     public partial class UserControlWelcome : UserControl, IOnboardingUserControl
     {
-        private const int timeout = 5;
         private readonly IOnboardingExtension _onboardingExtension;
         private readonly String _stepId;
         private int _timeLeft = 5;
         private Timer _timer;
         private readonly IOnboardingWizard _wizard;
-        private readonly String blurb = "\r\nEnable communication through keyboard simulation, word prediction, and speech synthesis for people with limited speech and typing capabilities.\r\n\r\nClick on Configure to change your settings.";
-        //private readonly String clickOnConfigure = "Click on Configure to change your settings";
-        //private readonly String startPrompt = "ACAT will start in xxx";
+
+        internal bool AllowAutoStart { get; set; }
 
         public UserControlWelcome(IOnboardingWizard wizard, IOnboardingExtension onboardingExtension, String stepId)
         {
@@ -62,14 +60,8 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
 
         public bool Initialize()
         {
-            bool retVal = true;
-
-            //var prompt = startPrompt.Replace("xxx", timeout.ToString());
-            var prompt = StringResources.startPrompt.Replace("xxx", timeout.ToString());
-
-            if (Common.AppPreferences.OnboardingComplete)
+            if (AllowAutoStart && Common.AppPreferences.OnboardingComplete)
             {
-                //labelBlurb.Text = clickOnConfigure;
                 labelBlurb.Text = StringResources.clickOnConfigure;
 
                 updateCountdown();
@@ -85,12 +77,12 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
             }
             else
             {
-                labelBlurb.Text = blurb;
+                labelBlurb.Text = $"\r\n{StringResources.WelcomeBlurb}\r\n\r\n{StringResources.clickOnConfigure}";
                 buttonConfigure.BackColor = System.Drawing.Color.FromArgb(255, 170, 0);
                 buttonConfigure.ForeColor = System.Drawing.Color.Black;
             }
 
-            return retVal;
+            return true;
         }
 
         public void OnAdded()
@@ -98,10 +90,7 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
             _wizard.SetButtonVisible(OnboardingButtonTypes.ButtonBack, false);
             _wizard.SetButtonVisible(OnboardingButtonTypes.ButtonNext, false);
 
-            if (Common.AppPreferences.OnboardingComplete)
-            {
-                _timer.Start();
-            }
+            _timer?.Start();
         }
 
         public bool OnPreAdd()
@@ -111,6 +100,7 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
 
         public void OnRemoved()
         {
+            _timer?.Dispose();
         }
 
         public bool QueryCancelOnboarding()
@@ -130,8 +120,8 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
 
         public void updateCountdown()
         {
-            //var prompt = startPrompt.Replace("xxx", _timeLeft.ToString() + ((_timeLeft > 1) ? " secs" : " sec"));
-            var prompt = StringResources.startPrompt.Replace("xxx", _timeLeft.ToString() + ((_timeLeft > 1) ? " secs" : " sec"));
+            string countdown = string.Format(_timeLeft > 1 ? StringResources.CountdownSeconds : StringResources.CountdownSecond, _timeLeft);
+            var prompt = StringResources.startPrompt.Replace("xxx", countdown);
 
             Windows.SetText(labelCountdown, "\r\n\r\n" + prompt);
         }
@@ -146,18 +136,11 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
                 _timer.Stop();
                 _wizard.Quit(_onboardingExtension, Reason.OnboardingComplete, false);
             }
-            else
-            {
-            }
         }
 
         private void buttonConfigure_Click(object sender, EventArgs e)
         {
             _timer?.Stop();
-
-            CoreGlobals.AppPreferences.OnboardingComplete = false;
-
-            CoreGlobals.AppPreferences.Save();
 
             _wizard.GotoNext(_onboardingExtension);
         }

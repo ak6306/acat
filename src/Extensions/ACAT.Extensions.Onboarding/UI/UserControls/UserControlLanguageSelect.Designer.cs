@@ -71,7 +71,7 @@ namespace ACAT.Extensions.Onboarding.UI.UserControls
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(914, 74);
             this.label1.TabIndex = 1;
-            this.label1.Text = "Please select your language";
+            this.label1.Text = StringResources.PleaseSelectYourLanguage;
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // listBoxLanguages

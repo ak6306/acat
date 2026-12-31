@@ -8,6 +8,7 @@ using ACAT.Extensions.Onboarding.UI.Forms;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -31,21 +32,25 @@ namespace ACAT.Applications
             onboardingSequence.OnboardingSequenceItems.Add(new OnboardingSequenceItem(keyboardConfig));
             onboardingSequence.OnboardingSequenceItems.Add(new OnboardingSequenceItem(finish));
 
-            var onboardingForm = new OnboardingForm
+            using var onboardingForm = new OnboardingForm
             {
                 Sequence = onboardingSequence
             };
 
-            Application.Run(onboardingForm);
-
-            Context.AppActuatorManager.Dispose();
-
-            if (onboardingForm.QuitOnboarding)
+            var previousCulture = CultureInfo.CurrentCulture;
+            var previousUICulture = CultureInfo.CurrentUICulture;
+            try
             {
-                return false;
+                Application.Run(onboardingForm);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUICulture;
+                Context.AppActuatorManager.Dispose();
             }
 
-            return true;
+            return !onboardingForm.QuitOnboarding && SetCulture();
         }
 
         public static bool ResetAllPreferences(List<PreferencesCategory> currentCategory)

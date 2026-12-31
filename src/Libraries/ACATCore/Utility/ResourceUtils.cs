@@ -129,34 +129,27 @@ namespace ACAT.Core.Utility
         /// </summary>
         public static void InstallLanguageForUser(String baseDir = null)
         {
-            var defaultUserBaseDir = UserManager.BaseUserInstallDir + "\\" + UserManager.DefaultUserName;
-            var installBaseDir = (String.IsNullOrEmpty(baseDir)) ? defaultUserBaseDir : baseDir;
-            var srcDir = Path.Combine(SmartPath.ApplicationPath, installBaseDir,
-                CultureInfo.DefaultThreadCurrentUICulture.TwoLetterISOLanguageName);
-            String language;
+            string installDir = String.IsNullOrEmpty(baseDir)
+                ? Path.Combine(UserManager.BaseUserInstallDir, UserManager.DefaultUserName)
+                : baseDir;
+            InstallLanguageForUser(Path.Combine(AppContext.BaseDirectory, installDir), UserManager.CurrentUserDir);
+        }
 
-            if (Directory.Exists(srcDir))
-            {
-                language = CultureInfo.DefaultThreadCurrentUICulture.TwoLetterISOLanguageName;
-            }
-            else
-            {
-                srcDir = Path.Combine(SmartPath.ApplicationPath, installBaseDir,
-                    CultureInfo.DefaultThreadCurrentUICulture.TwoLetterISOLanguageName);
-
-                language = CultureInfo.DefaultThreadCurrentUICulture.TwoLetterISOLanguageName;
-            }
+        internal static void InstallLanguageForUser(string installDir, string userDir)
+        {
+            string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            string srcDir = Path.Combine(installDir, language);
 
             if (!Directory.Exists(srcDir))
             {
                 return;
             }
 
-            var targetDir = Path.Combine(UserManager.CurrentUserDir, language);
+            var targetDir = Path.Combine(userDir, language);
 
             _logger?.LogDebug("Copy directory {SrcDir} => {TargetDir}", srcDir, targetDir);
 
-            FileUtils.CopyDir(srcDir, targetDir);
+            FileUtils.CopyDir(srcDir, targetDir, overwrite: false);
         }
 
         /// <summary>
@@ -216,34 +209,27 @@ namespace ACAT.Core.Utility
         /// <param name="language">language to set</param>
         public static void SetCulture(String language = "en")
         {
+            CultureInfo culture;
             try
             {
-                language = language.Trim();
-
-                // Check to make sure we have assets avaialable for the requested culture.
-                // If not, fallback to english.
-
-                CultureInfo culture = CultureInfo.CreateSpecificCulture(language);
-
-                var resourcesDir = FileUtils.GetResourcesDir(culture.TwoLetterISOLanguageName);
-                var resourceDll = Path.Combine(resourcesDir, ACATResourcesDLLName);
-
-                //TODO: Code Smell
-                if (!Directory.Exists(resourcesDir) || !File.Exists(resourceDll))
+                culture = CultureInfo.CreateSpecificCulture(String.IsNullOrWhiteSpace(language) ? "en" : language.Trim());
+                var resourceDll = Path.Combine(AppContext.BaseDirectory, culture.TwoLetterISOLanguageName, ACATResourcesDLLName);
+                if (!File.Exists(resourceDll))
                 {
                     _logger?.LogWarning("{Language} resources not found. Will use English as the default", language);
                     culture = CultureInfo.CreateSpecificCulture("en");
                 }
-
-                CultureInfo.DefaultThreadCurrentCulture = culture;
-                CultureInfo.DefaultThreadCurrentUICulture = culture;
             }
-            catch (Exception ex)
+            catch (CultureNotFoundException ex)
             {
                 _logger?.LogError(ex, "Error setting culture to {Language}, will use English as the default", language);
-                CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CreateSpecificCulture("en");
-                CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CreateSpecificCulture("en");
+                culture = CultureInfo.CreateSpecificCulture("en");
             }
+
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
         }
     }
 }

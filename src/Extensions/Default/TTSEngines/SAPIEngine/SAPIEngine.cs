@@ -23,6 +23,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using System.Speech.Synthesis;
 
 namespace ACAT.Extensions.TTSEngines.SAPIEngine
@@ -290,11 +291,29 @@ namespace ACAT.Extensions.TTSEngines.SAPIEngine
                     iv.VoiceInfo.Name, iv.VoiceInfo.Gender, iv.VoiceInfo.Age, iv.VoiceInfo.Culture.Name);
             }
 
+            string voice = SAPISettings.Voice;
+            if (ci.TwoLetterISOLanguageName == "hi")
+            {
+                voice = FindVoiceForLanguage(ins.Where(item => item.Enabled)
+                    .Select(item => (item.VoiceInfo.Name, item.VoiceInfo.Culture)), ci, voice);
+                if (voice == null)
+                {
+                    return false;
+                }
+            }
+
             loadPronunciations(ci);
+            setSpeechSynthSettings(voice);
+            return ci.TwoLetterISOLanguageName != "hi" || Synthesizer.Voice.Culture.TwoLetterISOLanguageName == "hi";
+        }
 
-            setSpeechSynthSettings();
-
-            return true;
+        internal static string FindVoiceForLanguage(IEnumerable<(string Name, CultureInfo Culture)> voices, CultureInfo culture, string preferred)
+        {
+            return voices.Where(voice => voice.Culture.TwoLetterISOLanguageName == culture.TwoLetterISOLanguageName)
+                .OrderByDescending(voice => voice.Name == preferred)
+                .ThenByDescending(voice => voice.Culture.Equals(culture))
+                .Select(voice => voice.Name)
+                .FirstOrDefault();
         }
 
         /// <summary>
@@ -719,16 +738,16 @@ namespace ACAT.Extensions.TTSEngines.SAPIEngine
         /// <summary>
         /// Sets volume and pitch rate
         /// </summary>
-        private void setSpeechSynthSettings()
+        private void setSpeechSynthSettings(string voice)
         {
             try
             {
                 SetVolume(SAPISettings.Volume);
                 SetRate(SAPISettings.Rate);
 
-                if (!String.IsNullOrEmpty(SAPISettings.Voice))
+                if (!String.IsNullOrEmpty(voice))
                 {
-                    _speechSynthesizer.SelectVoice(SAPISettings.Voice);
+                    _speechSynthesizer.SelectVoice(voice);
                 }
                 else
                 {
