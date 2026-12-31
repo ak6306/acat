@@ -22,4 +22,9 @@ namespace ACAT.Extensions.UI.UserControls
     public sealed class HindiNumberKeyboard : KeyboardNumberUserControl
     {
     }
+
+    [ClassDescriptor("27E8EAAD-8109-4D09-BDF7-09D5B8023131", nameof(HindiDevanagariNumberKeyboard), "Devanagari digits number keyboard")]
+    public sealed class HindiDevanagariNumberKeyboard : KeyboardNumberUserControl
+    {
+    }
 }
