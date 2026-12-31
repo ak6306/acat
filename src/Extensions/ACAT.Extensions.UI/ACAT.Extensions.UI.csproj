@@ -74,6 +74,7 @@
     <Compile Include="UserControls\Toolbars\LaunchAppUserControl.cs" />
     <Compile Include="UserControls\Toolbars\ToolbarUserControl.cs" />
     <Compile Include="UserControls\KeyboardAbcUserControl.cs" />
+    <Compile Include="UserControls\HindiKeyboards.cs" />
     <Compile Include="UserControls\KeyboardAbcUserControl.Designer.cs">
       <DependentUpon>KeyboardAbcUserControl.cs</DependentUpon>
     </Compile>

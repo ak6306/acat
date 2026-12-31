@@ -361,6 +361,7 @@
     <Compile Include="PanelManagement\Common\StartupArg.cs" />
     <Compile Include="PanelManagement\Common\StatusBarController.cs" />
     <Compile Include="PanelManagement\Common\TextController.cs" />
+    <Compile Include="PanelManagement\Common\TextBoxSelection.cs" />
     <Compile Include="PanelManagement\Context.cs" />
     <Compile Include="PanelManagement\Interfaces\IDialogPanel.cs" />
     <Compile Include="PanelManagement\Interfaces\IPanel.cs" />

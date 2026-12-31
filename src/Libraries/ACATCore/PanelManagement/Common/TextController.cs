@@ -24,6 +24,40 @@ namespace ACAT.Core.PanelManagement.Common
     /// </summary>
     public class TextController : ITextController
     {
+        public bool TryCommitText(TextBox target, TextBoxSelection selection, string text, int removeBefore = 0)
+        {
+            if (target == null || target.IsDisposed || target.InvokeRequired || target.ReadOnly ||
+                selection == null || !selection.Matches(target) || text == null || text.IndexOf('\0') >= 0 ||
+                removeBefore < 0 || removeBefore > selection.Start)
+            {
+                return false;
+            }
+
+            int start = selection.Start - removeBefore;
+            int count = selection.Length + removeBefore;
+            if ((count == 0 && text.Length == 0) ||
+                (target.MaxLength > 0 && selection.Text.Length - count + text.Length > target.MaxLength))
+            {
+                return false;
+            }
+
+            var notifications = Context.AppAgentMgr.TextChangedNotifications;
+            notifications.Hold();
+            try
+            {
+                target.Select(start, count);
+                User32Interop.SendMessageText(target.Handle, User32Interop.EM_REPLACESEL, new IntPtr(1), text);
+                target.Select(start + text.Length, 0);
+                target.ScrollToCaret();
+                _lastAction = LastAction.AlphaNumeric;
+                return true;
+            }
+            finally
+            {
+                notifications.Release();
+            }
+        }
+
         /// <summary>
         /// Optional callback invoked with a phase name and elapsed time in milliseconds
         /// for each measured phase of <see cref="AutoCompleteWord"/>.

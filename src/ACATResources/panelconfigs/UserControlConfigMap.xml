@@ -1,6 +1,10 @@
 ﻿<?xml version="1.0" ?>
 <ACAT>
   <UserControlConfigMapEntries>
+    <UserControlConfigMapEntry name="HindiMainKeyboard" configName="HindiMainKeyboardConfig" configId="AF8FEE32-283F-49A7-8AE9-4591191417FB" userControlId="5F51CE01-346B-4EF8-A3FC-176CE3A15FA6" configFile="HindiMainKeyboard.xml" />
+    <UserControlConfigMapEntry name="HindiMoreKeyboard" configName="HindiMoreKeyboardConfig" configId="4A9087A7-7988-460B-B7F4-469855127189" userControlId="8B7C3969-8587-409D-85E3-042A045E2231" configFile="HindiMoreKeyboard.xml" />
+    <UserControlConfigMapEntry name="HindiVowelsKeyboard" configName="HindiVowelsKeyboardConfig" configId="6DCD3158-BDB1-4768-8CD6-62222422DD68" userControlId="E76496CB-85D9-471D-B1C0-A8DD667A1E45" configFile="HindiVowelsKeyboard.xml" />
+    <UserControlConfigMapEntry name="HindiNumberKeyboard" configName="HindiNumberKeyboardConfig" configId="A08F61D5-CD7E-456C-835F-611E1DA43186" userControlId="7439B6EF-A80C-4959-870C-2A7290B0A903" configFile="HindiNumberKeyboard.xml" />
     <UserControlConfigMapEntry name="KeyboardQwertyUserControl" configName="KeyboardQwertyUserControlConfig" configId="9681EBF9-3313-4120-A3CD-ADD6A3E99B95" userControlId="C4668F6A-79D6-4D27-8C68-18172A49F333" configFile="KeyboardQwertyUserControl.xml" />
     <UserControlConfigMapEntry name="KeyboardAbcUserControl" configName="KeyboardAbcUserControlConfig" configId="25C8488E-107F-4FBF-99DE-81FECBAD7132" userControlId="17E10490-5322-4C8A-801A-656A79BBA4EF" configFile="KeyboardAbcUserControl.xml" />
     <UserControlConfigMapEntry name="WordPredictionUserControl" configName="WordPredictionUserControlConfig" configId="6CAFCB27-A9D1-40A2-AC38-74BD0D8AE57C" userControlId="531C7B62-A09F-4772-8C7E-915E2C0AD014" configFile="WordPredictionUserControl.xml" />
