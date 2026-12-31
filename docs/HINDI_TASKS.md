@@ -2,7 +2,7 @@
 
 [Implementation plan](HINDI_LANGUAGE_SUPPORT_PLAN.md) · [Model test results](HINDI_GPT2_COMPATIBILITY.md)
 
-Next, finish the live Talk checks in **HI-02**, **HI-04** and **HI-06**. **HI-09** can proceed independently. Complete sections 1–5 for the first ACAT Talk keyboard release. Keep model downloads optional.
+Next, finish the live Talk checks in **HI-02**, **HI-04** and **HI-06**. Complete sections 1–5 for the first ACAT Talk keyboard release. Keep model downloads optional.
 
 ## Completed groundwork
 
@@ -26,15 +26,15 @@ The [startup tests](../src/Libraries/ACATCore.Tests.Configuration/HindiStartupTe
 
 - [x] **HI-07** Preserve Hindi marks and conjuncts in `TextUtils`. Test previous-word deletion.
 - [x] **HI-08** Fix mark loss in both prediction handlers. Verify `आप कैसे हैं` survives filtering.
-- [ ] **HI-09** Insert or replace Unicode text at the caret with one undo step and no extra space.
-- [ ] **HI-10** Route switch and mouse actions through one Talk input session. Reject stale selections.
+- [x] **HI-09** Insert or replace Unicode text at the caret with one undo step and no extra space.
+- [x] **HI-10** Route switch and mouse actions through one Talk input session. Reject stale selections.
 
 ## 3. Direct Devanagari
 
-- [ ] **HI-11** Register the three Hindi pages and verify all 69 text positions against the plan.
-- [ ] **HI-12** Implement page switching and skip unavailable keys during scanning.
-- [ ] **HI-13** Compose matras, halant, nukta and nasal marks. Test Backspace on `कि` and `क्ष`.
-- [ ] **HI-14** Support both digit sets and restore the previous page after Numbers or Edit.
+- [x] **HI-11** Register the three Hindi pages and verify all 69 text positions against the plan.
+- [x] **HI-12** Implement page switching and skip unavailable keys during scanning.
+- [x] **HI-13** Compose matras, halant, nukta and nasal marks. Test Backspace on `कि` and `क्ष`.
+- [x] **HI-14** Support both digit sets and restore the previous page after Numbers or Edit.
 - [ ] **HI-15** Verify fonts and labels at 100%, 150% and 200% display scaling.
 
 ## 4. Phonetic input
